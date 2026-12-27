@@ -1,215 +1,281 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Mail, Phone, MapPin, Send, CheckCircle2, Loader2 } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Mail, Phone, MapPin, Copy, Send, Github, Linkedin, FileDown, Check } from 'lucide-react';
+import { PROFILE } from '../data/portfolioData';
 
-const Contact = () => {
-    const [status, setStatus] = useState('idle'); // idle, sending, success
-    const [formData, setFormData] = useState({
-        name: '',
-        email: '',
-        message: ''
-    });
+const Contact = ({ onCopy }) => {
+  const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' });
+  const [copiedField, setCopiedField] = useState(null);
 
-    const [copied, setCopied] = useState(false);
+  const handleCopy = (text, label, field) => {
+    onCopy(text, label);
+    setCopiedField(field);
+    setTimeout(() => setCopiedField(null), 1800);
+  };
 
-    const copyEmail = () => {
-        navigator.clipboard.writeText("vishalkrmahatha@gmail.com");
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
-    };
-
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        setStatus('sending');
-
-        // Simulate API call
-        setTimeout(() => {
-            setStatus('success');
-            setFormData({ name: '', email: '', message: '' });
-
-            // Reset to idle after 5 seconds
-            setTimeout(() => setStatus('idle'), 5000);
-        }, 1500);
-    };
-
-    const handleChange = (e) => {
-        setFormData({
-            ...formData,
-            [e.target.name]: e.target.value
-        });
-    };
-
-    return (
-        <section id="contact" style={{ padding: '8rem 0' }}>
-            <div className="container">
-                <style>{`
-                    .copy-toast {
-                        position: fixed;
-                        bottom: 2rem;
-                        left: 50%;
-                        transform: translateX(-50%);
-                        background: var(--primary);
-                        color: #000;
-                        padding: 0.75rem 1.5rem;
-                        border-radius: 100px;
-                        font-weight: 700;
-                        z-index: 3000;
-                        box-shadow: 0 10px 30px rgba(0, 255, 163, 0.3);
-                    }
-                `}</style>
-                
-                <AnimatePresence>
-                    {copied && (
-                        <motion.div 
-                            initial={{ opacity: 0, y: 50 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: 20 }}
-                            className="copy-toast"
-                        >
-                            Email Copied to Clipboard!
-                        </motion.div>
-                    )}
-                </AnimatePresence>
-
-                <h2 style={{ fontSize: '3rem', textAlign: 'center', marginBottom: '4rem', fontWeight: 800 }}>
-                    Get In <span className="text-gradient">Touch.</span>
-                </h2>
-
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '4rem' }}>
-                    <motion.div
-                        initial={{ opacity: 0, x: -30 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        transition={{ duration: 0.6 }}
-                        viewport={{ once: true }}
-                    >
-                        <h3 style={{ fontSize: '1.8rem', marginBottom: '1.5rem', fontWeight: 700 }}>Let's discuss something <span style={{ color: 'var(--primary)' }}>great.</span></h3>
-                        <p style={{ color: 'var(--text-muted)', marginBottom: '2.5rem', fontSize: '1.1rem' }}>
-                            I am always open to discussing new projects, creative ideas or opportunities to be part of your visions.
-                        </p>
-
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-                            <div 
-                                onClick={copyEmail}
-                                style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', cursor: 'pointer', transition: 'var(--transition)' }}
-                                className="contact-item"
-                            >
-                                <div className="glass" style={{ padding: '0.9rem', color: 'var(--primary)', borderRadius: '12px' }}>
-                                    <Mail size={24} />
-                                </div>
-                                <div>
-                                    <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '1px' }}>Email Me</p>
-                                    <span style={{ fontWeight: 600, fontSize: '1.1rem' }}>vishalkrmahatha@gmail.com</span>
-                                </div>
-                            </div>
-
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
-                                <div className="glass" style={{ padding: '0.9rem', color: 'var(--primary)', borderRadius: '12px' }}>
-                                    <MapPin size={24} />
-                                </div>
-                                <div>
-                                    <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '1px' }}>Location</p>
-                                    <p style={{ fontWeight: 600, fontSize: '1.1rem' }}>Bokaro / Chennai, India</p>
-                                </div>
-                            </div>
-                        </div>
-                    </motion.div>
-
-
-                    <motion.form
-                        initial={{ opacity: 0, x: 30 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        transition={{ duration: 0.6 }}
-                        viewport={{ once: true }}
-                        className="glass"
-                        style={{ padding: '2.5rem', display: 'flex', flexDirection: 'column', gap: '1.5rem', position: 'relative', overflow: 'hidden' }}
-                        onSubmit={handleSubmit}
-                    >
-                        <AnimatePresence>
-                            {status === 'success' && (
-                                <motion.div
-                                    initial={{ opacity: 0, y: 20 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    exit={{ opacity: 0, y: -20 }}
-                                    style={{
-                                        position: 'absolute', inset: 0, background: 'var(--bg-dark)', zIndex: 10,
-                                        display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '2rem'
-                                    }}
-                                >
-                                    <CheckCircle2 size={60} color="var(--primary)" style={{ marginBottom: '1.5rem' }} />
-                                    <h3 style={{ marginBottom: '0.5rem' }}>Message Sent!</h3>
-                                    <p style={{ color: 'var(--text-muted)' }}>Thank you for reaching out. I'll get back to you soon.</p>
-                                    <button
-                                        onClick={() => setStatus('idle')}
-                                        className="glass"
-                                        style={{ marginTop: '2rem', padding: '0.5rem 1.5rem', fontSize: '0.9rem' }}
-                                    >
-                                        Send another message
-                                    </button>
-                                </motion.div>
-                            )}
-                        </AnimatePresence>
-
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                            <label style={{ fontSize: '0.875rem', fontWeight: 500 }}>Full Name</label>
-                            <input
-                                type="text"
-                                name="name"
-                                value={formData.name}
-                                onChange={handleChange}
-                                required
-                                placeholder="John Doe"
-                                style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid var(--glass-border)', borderRadius: '8px', padding: '0.75rem 1rem', color: '#fff', outline: 'none' }}
-                            />
-                        </div>
-
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                            <label style={{ fontSize: '0.875rem', fontWeight: 500 }}>Email Address</label>
-                            <input
-                                type="email"
-                                name="email"
-                                value={formData.email}
-                                onChange={handleChange}
-                                required
-                                placeholder="john@example.com"
-                                style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid var(--glass-border)', borderRadius: '8px', padding: '0.75rem 1rem', color: '#fff', outline: 'none' }}
-                            />
-                        </div>
-
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                            <label style={{ fontSize: '0.875rem', fontWeight: 500 }}>Message</label>
-                            <textarea
-                                rows="4"
-                                name="message"
-                                value={formData.message}
-                                onChange={handleChange}
-                                required
-                                placeholder="Your message here..."
-                                style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid var(--glass-border)', borderRadius: '8px', padding: '0.75rem 1rem', color: '#fff', outline: 'none', resize: 'none' }}
-                            ></textarea>
-                        </div>
-
-                        <button
-                            type="submit"
-                            disabled={status === 'sending'}
-                            className="glass"
-                            style={{
-                                padding: '1rem', background: 'var(--primary)', color: '#000', fontWeight: 700, borderRadius: '8px',
-                                marginTop: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem',
-                                opacity: status === 'sending' ? 0.7 : 1,
-                                cursor: status === 'sending' ? 'not-allowed' : 'pointer'
-                            }}
-                        >
-                            {status === 'sending' ? (
-                                <><Loader2 size={18} className="animate-spin" /> Sending...</>
-                            ) : (
-                                <><Send size={18} /> Send Message</>
-                            )}
-                        </button>
-                    </motion.form>
-                </div>
-            </div>
-        </section>
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const subject = encodeURIComponent(
+      formData.subject.trim() || `Portfolio Inquiry from ${formData.name.trim()}`
     );
+    const body = encodeURIComponent(
+      `Hi Vishal,\n\n${formData.message.trim()}\n\n—\n${formData.name.trim()}\n${formData.email.trim()}`
+    );
+    window.location.href = `mailto:${PROFILE.email}?subject=${subject}&body=${body}`;
+    onCopy(PROFILE.email, 'Opening email client — address copied as backup');
+  };
+
+  const handleChange = (e) => {
+    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  };
+
+  return (
+    <section id="contact" className="section">
+      <div className="container">
+        <div
+          className="surface-card"
+          style={{
+            padding: 'clamp(1.75rem, 4vw, 3.25rem)',
+            position: 'relative',
+            overflow: 'hidden',
+          }}
+        >
+          <div
+            aria-hidden="true"
+            style={{
+              position: 'absolute',
+              bottom: '-80px',
+              left: '-80px',
+              width: '280px',
+              height: '280px',
+              borderRadius: '50%',
+              background: 'radial-gradient(circle, var(--accent-soft), transparent 70%)',
+              pointerEvents: 'none',
+            }}
+          />
+
+          <div
+            style={{
+              position: 'relative',
+              zIndex: 1,
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+              gap: '2.75rem',
+              alignItems: 'start',
+            }}
+          >
+            {/* Left Info */}
+            <div>
+              <span className="section-eyebrow" style={{ marginBottom: '0.85rem' }}>
+                Get In Touch
+              </span>
+              <h2 className="section-title" style={{ marginBottom: '1rem' }}>
+                Let’s build something <span className="text-gradient">exceptional.</span>
+              </h2>
+              <p style={{ color: 'var(--text-muted)', fontSize: '1rem', lineHeight: 1.7, marginBottom: '2rem', maxWidth: '460px' }}>
+                Let’s connect about Oracle Integration Cloud (OIC), VBCS &amp; Redwood architecture, MCP/AI engineering, or speaking &amp; collaboration opportunities.
+              </p>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem', marginBottom: '1.75rem' }}>
+                <button
+                  type="button"
+                  onClick={() => handleCopy(PROFILE.email, 'Email copied to clipboard', 'email')}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '1rem',
+                    padding: '0.9rem 1.1rem',
+                    borderRadius: '14px',
+                    background: 'var(--bg-hover)',
+                    border: '1px solid var(--border)',
+                    textAlign: 'left',
+                    transition: 'border-color var(--transition)',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', minWidth: 0 }}>
+                    <Mail size={18} style={{ color: 'var(--accent)', flexShrink: 0 }} />
+                    <div style={{ minWidth: 0 }}>
+                      <div className="mono" style={{ fontSize: '0.68rem', color: 'var(--text-subtle)', textTransform: 'uppercase' }}>
+                        Email
+                      </div>
+                      <div style={{ fontSize: '0.94rem', fontWeight: 600, color: 'var(--text-heading)', overflowWrap: 'anywhere' }}>
+                        {PROFILE.email}
+                      </div>
+                    </div>
+                  </div>
+                  {copiedField === 'email' ? (
+                    <Check size={16} style={{ color: 'var(--accent)', flexShrink: 0 }} />
+                  ) : (
+                    <Copy size={15} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleCopy(PROFILE.phone, 'Phone number copied', 'phone')}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '1rem',
+                    padding: '0.9rem 1.1rem',
+                    borderRadius: '14px',
+                    background: 'var(--bg-hover)',
+                    border: '1px solid var(--border)',
+                    textAlign: 'left',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
+                    <Phone size={18} style={{ color: 'var(--accent)', flexShrink: 0 }} />
+                    <div>
+                      <div className="mono" style={{ fontSize: '0.68rem', color: 'var(--text-subtle)', textTransform: 'uppercase' }}>
+                        Phone
+                      </div>
+                      <div style={{ fontSize: '0.94rem', fontWeight: 600, color: 'var(--text-heading)' }}>
+                        {PROFILE.phone}
+                      </div>
+                    </div>
+                  </div>
+                  {copiedField === 'phone' ? (
+                    <Check size={16} style={{ color: 'var(--accent)', flexShrink: 0 }} />
+                  ) : (
+                    <Copy size={15} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
+                  )}
+                </button>
+
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.85rem',
+                    padding: '0.9rem 1.1rem',
+                    borderRadius: '14px',
+                    background: 'var(--bg-hover)',
+                    border: '1px solid var(--border)',
+                  }}
+                >
+                  <MapPin size={18} style={{ color: 'var(--accent)', flexShrink: 0 }} />
+                  <div>
+                    <div className="mono" style={{ fontSize: '0.68rem', color: 'var(--text-subtle)', textTransform: 'uppercase' }}>
+                      Location
+                    </div>
+                    <div style={{ fontSize: '0.94rem', fontWeight: 600, color: 'var(--text-heading)' }}>
+                      {PROFILE.location} <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>• {PROFILE.origin}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.65rem' }}>
+                <a href={PROFILE.linkedin} target="_blank" rel="noreferrer" className="btn-secondary" style={{ padding: '0.65rem 1.15rem', fontSize: '0.86rem' }}>
+                  <Linkedin size={16} /> LinkedIn
+                </a>
+                <a href={PROFILE.github} target="_blank" rel="noreferrer" className="btn-secondary" style={{ padding: '0.65rem 1.15rem', fontSize: '0.86rem' }}>
+                  <Github size={16} /> GitHub
+                </a>
+                <a href={PROFILE.resumeUrl} target="_blank" rel="noreferrer" className="btn-secondary" style={{ padding: '0.65rem 1.15rem', fontSize: '0.86rem' }}>
+                  <FileDown size={16} /> Resume
+                </a>
+              </div>
+            </div>
+
+            {/* Right Form — genuine mailto composer */}
+            <motion.form
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              viewport={{ once: true }}
+              onSubmit={handleSubmit}
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '1rem',
+                padding: '1.65rem',
+                borderRadius: '18px',
+                background: 'var(--bg-surface-solid)',
+                border: '1px solid var(--border)',
+              }}
+            >
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '1rem' }}>
+                <div>
+                  <label htmlFor="contact-name" style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, marginBottom: '0.4rem', color: 'var(--text-main)' }}>
+                    Full Name
+                  </label>
+                  <input
+                    id="contact-name"
+                    type="text"
+                    name="name"
+                    required
+                    value={formData.name}
+                    onChange={handleChange}
+                    placeholder="Your name"
+                    className="field-input"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="contact-email" style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, marginBottom: '0.4rem', color: 'var(--text-main)' }}>
+                    Email Address
+                  </label>
+                  <input
+                    id="contact-email"
+                    type="email"
+                    name="email"
+                    required
+                    value={formData.email}
+                    onChange={handleChange}
+                    placeholder="you@company.com"
+                    className="field-input"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="contact-subject" style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, marginBottom: '0.4rem', color: 'var(--text-main)' }}>
+                  Topic
+                </label>
+                <input
+                  id="contact-subject"
+                  type="text"
+                  name="subject"
+                  value={formData.subject}
+                  onChange={handleChange}
+                  placeholder="Oracle Fusion role, consulting, or AI collaboration"
+                  className="field-input"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="contact-message" style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, marginBottom: '0.4rem', color: 'var(--text-main)' }}>
+                  Message
+                </label>
+                <textarea
+                  id="contact-message"
+                  name="message"
+                  rows={4}
+                  required
+                  value={formData.message}
+                  onChange={handleChange}
+                  placeholder="Tell me about the project, team, or opportunity..."
+                  className="field-input"
+                  style={{ resize: 'vertical', minHeight: '115px' }}
+                />
+              </div>
+
+              <button type="submit" className="btn-primary" style={{ width: '100%', marginTop: '0.25rem' }}>
+                <Send size={16} />
+                Compose Email Draft
+              </button>
+
+              <p style={{ fontSize: '0.75rem', color: 'var(--text-subtle)', textAlign: 'center' }}>
+                Opens your default email app with a pre-filled draft to {PROFILE.email}.
+              </p>
+            </motion.form>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
 };
 
 export default Contact;

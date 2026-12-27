@@ -1,96 +1,201 @@
-import React from 'react';
-import { motion } from 'framer-motion';
+import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { SKILL_CATEGORIES } from '../data/portfolioData';
+
+const LEVEL_STYLES = {
+  Expert: { color: 'var(--accent)', bg: 'var(--accent-soft)', border: 'var(--accent-border)' },
+  Advanced: { color: 'var(--accent-2)', bg: 'rgba(56, 189, 248, 0.1)', border: 'rgba(56, 189, 248, 0.28)' },
+  Intermediate: { color: 'var(--text-muted)', bg: 'var(--bg-hover)', border: 'var(--border)' },
+};
 
 const Skills = () => {
-    const skillCategories = [
-        {
-            title: 'Oracle Cloud Stack',
-            skills: [
-                { name: 'Visual Builder (VBCS)', level: 'Expert' },
-                { name: 'Integration Cloud (OIC)', level: 'Expert' },
-                { name: 'Process Cloud (PCS)', level: 'Advanced' },
-                { name: 'Oracle Cloud OCI', level: 'Advanced' }
-            ]
-        },
-        {
-            title: 'Databases & Backend',
-            skills: [
-                { name: 'PL/SQL', level: 'Expert' },
-                { name: 'Oracle SQL', level: 'Expert' },
-                { name: 'Java Springboot', level: 'Intermediate' },
-                { name: 'Node.js', level: 'Intermediate' },
-                { name: 'Python', level: 'Intermediate' }
-            ]
-        },
-        {
-            title: 'Modern Web',
-            skills: [
-                { name: 'React', level: 'Advanced' },
-                { name: 'Javascript (ES6+)', level: 'Advanced' },
-                { name: 'HTML5/CSS3', level: 'Expert' },
-                { name: 'Framer Motion', level: 'Intermediate' }
-            ]
-        },
-        {
-            title: 'Tools & Cloud',
-            skills: [
-                { name: 'Git/GitHub', level: 'Expert' },
-                { name: 'AWS/Azure', level: 'Intermediate' },
-                { name: 'Docker', level: 'Intermediate' },
-                { name: 'Linux', level: 'Advanced' }
-            ]
-        }
-    ];
+  const [activeId, setActiveId] = useState('all');
 
-    return (
-        <section id="skills">
-            <div className="container">
-                <h2 style={{ fontSize: '2.5rem', textAlign: 'center', marginBottom: '1rem' }}>
-                    Technical <span className="text-gradient">Proficiency</span>
-                </h2>
-                <p style={{ textAlign: 'center', color: 'var(--text-muted)', marginBottom: '2.5rem', maxWidth: '600px', marginInline: 'auto' }}>
-                    A comprehensive overview of my technical stack and expertise levels across different domains.
-                </p>
+  const visibleCategories =
+    activeId === 'all' ? SKILL_CATEGORIES : SKILL_CATEGORIES.filter((c) => c.id === activeId);
 
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '2rem' }}>
-                    {skillCategories.map((category, index) => (
-                        <motion.div
-                            key={index}
-                            initial={{ opacity: 0, y: 20 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.5, delay: index * 0.1 }}
-                            viewport={{ once: true }}
-                            className="glass"
-                            style={{ padding: '2rem' }}
-                        >
-                            <h3 style={{ fontSize: '1.25rem', marginBottom: '1.5rem', color: 'var(--primary)', borderBottom: '1px solid var(--glass-border)', paddingBottom: '0.5rem' }}>
-                                {category.title}
-                            </h3>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                                {category.skills.map((skill) => (
-                                    <div key={skill.name} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                        <span style={{ fontSize: '0.95rem', color: 'var(--text-main)' }}>{skill.name}</span>
-                                        <span style={{
-                                            fontSize: '0.7rem',
-                                            textTransform: 'uppercase',
-                                            letterSpacing: '1px',
-                                            color: skill.level === 'Expert' ? 'var(--primary)' : 'var(--secondary)',
-                                            fontWeight: 600,
-                                            background: 'rgba(255,255,255,0.03)',
-                                            padding: '0.2rem 0.6rem',
-                                            borderRadius: '4px'
-                                        }}>
-                                            {skill.level}
-                                        </span>
-                                    </div>
-                                ))}
-                            </div>
-                        </motion.div>
-                    ))}
+  return (
+    <section id="skills" className="section">
+      <div className="container">
+        <div className="section-header center">
+          <span className="section-eyebrow">Capabilities</span>
+          <h2 className="section-title">
+            Technical <span className="text-gradient">Proficiency.</span>
+          </h2>
+          <p className="section-subtitle">
+            Full-spectrum depth spanning Oracle Fusion Cloud, enterprise integration, Generative AI voice systems, and modern web engineering.
+          </p>
+        </div>
+
+        {/* Category Filter Tabs */}
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            justifyContent: 'center',
+            gap: '0.5rem',
+            marginBottom: '2.25rem',
+          }}
+          role="tablist"
+          aria-label="Filter skill categories"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeId === 'all'}
+            onClick={() => setActiveId('all')}
+            className="chip"
+            style={{
+              padding: '0.48rem 0.95rem',
+              fontSize: '0.82rem',
+              fontWeight: 600,
+              cursor: 'pointer',
+              background: activeId === 'all' ? 'var(--accent)' : 'var(--bg-surface)',
+              color: activeId === 'all' ? 'var(--accent-contrast)' : 'var(--text-muted)',
+              borderColor: activeId === 'all' ? 'var(--accent)' : 'var(--border)',
+            }}
+          >
+            All Domains
+          </button>
+          {SKILL_CATEGORIES.map((cat) => {
+            const active = activeId === cat.id;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setActiveId(cat.id)}
+                className="chip"
+                style={{
+                  padding: '0.48rem 0.95rem',
+                  fontSize: '0.82rem',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  background: active ? 'var(--accent)' : 'var(--bg-surface)',
+                  color: active ? 'var(--accent-contrast)' : 'var(--text-muted)',
+                  borderColor: active ? 'var(--accent)' : 'var(--border)',
+                }}
+              >
+                {cat.title}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Skills Grid */}
+        <motion.div
+          layout
+          style={{
+            display: 'grid',
+            gridTemplateColumns:
+              activeId === 'all'
+                ? 'repeat(auto-fit, minmax(310px, 1fr))'
+                : 'minmax(0, 680px)',
+            justifyContent: 'center',
+            gap: '1.25rem',
+          }}
+        >
+          <AnimatePresence mode="popLayout">
+            {visibleCategories.map((category) => (
+              <motion.div
+                key={category.id}
+                layout
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.97 }}
+                transition={{ duration: 0.35 }}
+                className="surface-card"
+                style={{ padding: '1.65rem' }}
+              >
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'baseline',
+                    paddingBottom: '0.85rem',
+                    marginBottom: '1.15rem',
+                    borderBottom: '1px solid var(--border)',
+                    gap: '0.75rem',
+                  }}
+                >
+                  <h3 style={{ fontSize: '1.15rem', fontWeight: 700 }}>{category.title}</h3>
+                  <span className="mono" style={{ fontSize: '0.68rem', color: 'var(--text-subtle)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+                    {category.tagline}
+                  </span>
                 </div>
-            </div>
-        </section>
-    );
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
+                  {category.skills.map((skill) => {
+                    const style = LEVEL_STYLES[skill.level] || LEVEL_STYLES.Intermediate;
+                    return (
+                      <div key={skill.name}>
+                        <div
+                          style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            gap: '0.75rem',
+                            marginBottom: '0.35rem',
+                          }}
+                        >
+                          <span style={{ fontSize: '0.9rem', fontWeight: 500, color: 'var(--text-main)' }}>
+                            {skill.name}
+                          </span>
+                          <span
+                            className="mono"
+                            style={{
+                              fontSize: '0.66rem',
+                              fontWeight: 600,
+                              textTransform: 'uppercase',
+                              letterSpacing: '0.06em',
+                              padding: '0.14rem 0.5rem',
+                              borderRadius: '999px',
+                              color: style.color,
+                              background: style.bg,
+                              border: `1px solid ${style.border}`,
+                              flexShrink: 0,
+                            }}
+                          >
+                            {skill.level}
+                          </span>
+                        </div>
+                        <div
+                          style={{
+                            height: '4px',
+                            borderRadius: '99px',
+                            background: 'var(--bg-hover)',
+                            overflow: 'hidden',
+                          }}
+                        >
+                          <motion.div
+                            initial={{ width: 0 }}
+                            whileInView={{ width: `${skill.score}%` }}
+                            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                            viewport={{ once: true }}
+                            style={{
+                              height: '100%',
+                              borderRadius: '99px',
+                              background:
+                                skill.level === 'Expert'
+                                  ? 'linear-gradient(90deg, var(--accent), var(--accent-2))'
+                                  : skill.level === 'Advanced'
+                                    ? 'var(--accent-2)'
+                                    : 'var(--text-subtle)',
+                            }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </motion.div>
+      </div>
+    </section>
+  );
 };
 
 export default Skills;
